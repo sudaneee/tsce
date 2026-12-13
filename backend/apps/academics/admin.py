@@ -57,3 +57,14 @@ class CertificateAdmin(admin.ModelAdmin):
     search_fields = ["number", "enrollment__student__first_name", "enrollment__student__last_name"]
     raw_id_fields = ["enrollment"]
     readonly_fields = ["number"]
+
+    def save_model(self, request, obj, form, change):
+        # The number is read-only here, so a certificate added in the back office gets the next one.
+        if not obj.number:
+            from django.utils import timezone
+
+            from apps.core.models import Sequence
+
+            obj.number = f"TSCE/CERT/{timezone.localdate().year}/{Sequence.next('cert'):05d}"
+            obj.issued_by = obj.issued_by or request.user
+        super().save_model(request, obj, form, change)

@@ -30,9 +30,9 @@
             <div class="sb-label">Academics</div>
             <span class="sb-link sb-soon" aria-disabled="true"><i class="fa-solid fa-user-graduate"></i><span>Students</span><b class="sb-count">soon</b></span>
             <span class="sb-link sb-soon" aria-disabled="true"><i class="fa-solid fa-layer-group"></i><span>Programmes</span><b class="sb-count">soon</b></span>
-            <span class="sb-link sb-soon" aria-disabled="true"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span><b class="sb-count">soon</b></span>
-            <span class="sb-link sb-soon" aria-disabled="true"><i class="fa-solid fa-pen-ruler"></i><span>Assessments</span><b class="sb-count">soon</b></span>
-            <span class="sb-link sb-soon" aria-disabled="true"><i class="fa-solid fa-certificate"></i><span>Certificates</span><b class="sb-count">soon</b></span>
+            <a class="sb-link{% if active == 'attendance' %} active{% endif %}" href="{% url 'web:staff-attendance' %}"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a>
+            <a class="sb-link{% if active == 'assessments' %} active{% endif %}" href="{% url 'web:staff-assessments' %}"><i class="fa-solid fa-pen-ruler"></i><span>Assessments</span></a>
+            <a class="sb-link{% if active == 'certificates' %} active{% endif %}" href="{% url 'web:staff-certificates' %}"><i class="fa-solid fa-certificate"></i><span>Certificates</span></a>
             <div class="sb-label">Management</div>
             {% if is_admin %}<a class="sb-link{% if active == 'team' %} active{% endif %}" href="{% url 'web:staff-team' %}"><i class="fa-solid fa-id-badge"></i><span>Staff</span></a>{% endif %}
             <a class="sb-link{% if active == 'support' %} active{% endif %}" href="{% url 'web:staff-tickets' %}"><i class="fa-solid fa-headset"></i><span>Support</span>{% if counts.tickets %}<b class="sb-count">{{ counts.tickets }}</b>{% endif %}</a>

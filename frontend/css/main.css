@@ -890,6 +890,10 @@ body:not(.portal) main h1, body:not(.portal) main h2 { text-transform: uppercase
 /* Verify */
 .verify-box { max-width: 640px; margin: 0 auto; }
 .verify-result { margin-top: 22px; }
+.verify-result .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin-top: 12px; }
+.verify-result .kv small { display: block; font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.verify-result .kv strong { font-size: .95rem; font-weight: 600; word-break: break-word; }
+@media (max-width: 560px) { .verify-result .kv { grid-template-columns: 1fr; } }
 
 /* Print */
 @media print {

@@ -1,0 +1,34 @@
+{% extends "web/staff/base.html" %}{% load web %}
+{% block view %}
+<div class="view-head"><div><h2>Assessments</h2><p>Enter each student's score for a module. Drafts stay hidden; published results appear in the student portal (once fees are cleared).</p></div></div>
+<div class="panel"><div class="panel-head">
+    <form method="get" class="flex flex-wrap" id="classPicker" style="gap:8px">
+        <select class="select" name="programme" aria-label="Programme" onchange="this.form.submit()" style="width:auto">{% for p in programmes %}<option value="{{ p.slug }}"{% if programme and p.pk == programme.pk %} selected{% endif %}>{{ p.name }}{% if p.n %} ({{ p.n }}){% endif %}</option>{% endfor %}</select>
+        <select class="select" name="cohort" aria-label="Cohort" onchange="this.form.submit()" style="width:auto">{% for c in cohorts %}<option value="{{ c.pk }}"{% if cohort and c.pk == cohort.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+        <select class="select" name="module" aria-label="Module" onchange="this.form.submit()" style="width:auto">{% for m in modules %}<option value="{{ m.pk }}"{% if module and m.pk == module.pk %} selected{% endif %}>{{ m.order }}. {{ m.title }}</option>{% endfor %}</select>
+        <noscript><button class="btn btn-outline btn-sm">Show</button></noscript>
+    </form>
+</div>
+{% if rows %}
+<form method="post" id="gradebookForm">{% csrf_token %}
+    <input type="hidden" name="programme" value="{{ programme.slug }}"><input type="hidden" name="cohort" value="{{ cohort.pk }}"><input type="hidden" name="module" value="{{ module.pk }}">
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Student</th><th>Score (0–100)</th><th>Grade</th><th>Status</th></tr></thead>
+        <tbody>{% for r in rows %}<tr>
+            <td><div class="person"><span class="avatar sm">{{ r.e.student.full_name|initials }}</span><div><strong>{{ r.e.student.full_name }}</strong><small class="mono">{{ r.e.student.student_no }}</small></div></div></td>
+            <td><input class="input" type="number" min="0" max="100" step="1" name="score-{{ r.e.pk }}" value="{{ r.r.score|default_if_none:'' }}" aria-label="Score for {{ r.e.student.full_name }}" style="width:110px"></td>
+            <td>{{ r.r.grade|default:"—" }}</td>
+            <td>{% if r.r %}<span class="badge badge-{% if r.r.status == 'Published' %}success{% else %}warning{% endif %}">{{ r.r.status }}</span>{% else %}<span class="small muted">Not entered</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="panel-head" style="border-top:1px solid var(--border,#E5E9F2)">
+        <div class="flex flex-wrap" style="gap:8px">
+            <select class="select" name="type" aria-label="Assessment type" style="width:auto">{% for t in types %}<option value="{{ t }}"{% if t == kind %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+            <input type="date" class="input" name="assessed_on" value="{{ today|date:'Y-m-d' }}" aria-label="Assessed on" style="width:auto">
+        </div>
+        <div class="flex" style="gap:8px"><button class="btn btn-outline" name="action" value="draft">Save draft</button><button class="btn btn-primary" name="action" value="publish" id="publishResults"><i class="fa-solid fa-paper-plane"></i>Save &amp; publish</button></div>
+    </div>
+</form>
+{% else %}<div class="empty"><div class="empty-icon"><i class="fa-solid fa-pen-ruler"></i></div><h4>No students in this class</h4><p>Students appear here once they've enrolled on {{ programme.name|default:"the programme" }} for {{ cohort.name|default:"this cohort" }}.</p></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "web/staff/base.html" %}{% load web %}
+{% block view %}
+<div class="view-head"><div><h2>Attendance</h2><p>Take the class register for a day. Present and Late both count as attended; {{ minimum }}% is needed for the certificate.</p></div></div>
+<div class="panel"><div class="panel-head">
+    <form method="get" class="flex flex-wrap" id="classPicker" style="gap:8px">
+        <select class="select" name="programme" aria-label="Programme" onchange="this.form.submit()" style="width:auto">{% for p in programmes %}<option value="{{ p.slug }}"{% if programme and p.pk == programme.pk %} selected{% endif %}>{{ p.name }}{% if p.n %} ({{ p.n }}){% endif %}</option>{% endfor %}</select>
+        <select class="select" name="cohort" aria-label="Cohort" onchange="this.form.submit()" style="width:auto">{% for c in cohorts %}<option value="{{ c.pk }}"{% if cohort and c.pk == cohort.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+        <input type="date" class="input" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="Class date" onchange="this.form.submit()" style="width:auto">
+        <noscript><button class="btn btn-outline btn-sm">Show</button></noscript>
+    </form>
+    {% if session %}<span class="badge badge-success">Register taken{% if session.recorded_by %} by {{ session.recorded_by.full_name }}{% endif %}</span>{% else %}<span class="badge badge-warning">Not taken yet</span>{% endif %}
+</div>
+{% if rows %}
+<form method="post" id="registerForm">{% csrf_token %}
+    <input type="hidden" name="programme" value="{{ programme.slug }}"><input type="hidden" name="cohort" value="{{ cohort.pk }}"><input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>Student</th><th>Mark for {{ day|shortdate }}</th><th>Attendance so far</th></tr></thead>
+        <tbody>{% for r in rows %}<tr>
+            <td><div class="person"><span class="avatar sm">{{ r.e.student.full_name|initials }}</span><div><strong>{{ r.e.student.full_name }}</strong><small class="mono">{{ r.e.student.student_no }}</small></div></div></td>
+            <td><div class="flex flex-wrap" style="gap:14px">{% for s in statuses %}<label class="small" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="mark-{{ r.e.pk }}" value="{{ s }}"{% if r.mark == s %} checked{% endif %}>{{ s }}</label>{% endfor %}</div></td>
+            <td>{% if r.total %}<span class="badge badge-{% if r.rate >= minimum %}success{% else %}danger{% endif %} no-dot">{{ r.rate }}%</span> <span class="small muted">of {{ r.total }} class{{ r.total|pluralize:"es" }}</span>{% else %}<span class="small muted">—</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    <div class="panel-head" style="border-top:1px solid var(--border,#E5E9F2)">
+        <select class="select" name="module" aria-label="Module taught" style="width:auto"><option value="">Module taught (optional)</option>{% for m in modules %}<option value="{{ m.pk }}"{% if session.module_id == m.pk %} selected{% endif %}>{{ m.order }}. {{ m.title }}</option>{% endfor %}</select>
+        <button class="btn btn-primary" id="saveRegister"><i class="fa-solid fa-floppy-disk"></i>{% if session %}Update register{% else %}Save register{% endif %}</button>
+    </div>
+</form>
+{% else %}<div class="empty"><div class="empty-icon"><i class="fa-solid fa-calendar-check"></i></div><h4>No students in this class</h4><p>Students appear here once they've paid and enrolled on {{ programme.name|default:"the programme" }} for {{ cohort.name|default:"this cohort" }}.</p></div>{% endif %}
+</div>
+
+{% if sessions %}
+<div class="panel mt-3"><div class="panel-head"><div><h3><i class="fa-solid fa-clock-rotate-left"></i>Registers taken</h3><p>{{ programme.name }} · {{ cohort.name }}</p></div></div>
+<div class="table-wrap"><table class="table">
+    <thead><tr><th>Date</th><th>Module</th><th>Attended</th><th></th></tr></thead>
+    <tbody>{% for s in sessions %}<tr>
+        <td>{{ s.date|date:"D" }}, {{ s.date|shortdate }}</td><td><span class="small">{{ s.module.title|default:"—" }}</span></td>
+        <td>{{ s.present }} / {{ s.marked }}</td>
+        <td><a class="btn btn-xs btn-outline" href="?programme={{ programme.slug }}&cohort={{ cohort.pk }}&date={{ s.date|date:'Y-m-d' }}">Open</a></td>
+    </tr>{% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+{% endblock %}

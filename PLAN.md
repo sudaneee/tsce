@@ -177,6 +177,7 @@ Permissions: `IsApplicant`, `IsStudent`, `IsStaff` (staff+admin), `IsAdmin`. Stu
 - [x] Notification bell and Ctrl K search on the server; sidebar badges for awards to verify and duplicate payments
 - [x] Staff pages not yet on the API (students, programmes, attendance, assessments, certificates, announcements, reports) are marked "soon" and show "Coming soon" instead of demo data
 - [x] Tests: 84 unit tests; browser suite `staff` (28 checks)
+- [x] (13 Dec 2026) Attendance (class register per programme/cohort/day), Assessments (gradebook: draft/publish per module) and Certificates (progress, eligibility, issue/reinstate, revoke with reason) now live for staff. The printable certificate (`/certificate/<number>/`, staff or the student/parent) carries a QR code (generated on the server with `segno`) that opens `/pages/verify.html?no=…` on `SITE_URL`.
 
 **Phase 5b — Demo/staging data** *(skipped, optional, 1 Oct 2026)*
 - Not needed for launch: production starts empty, and the browser suites set up their own data. For a demo or training copy, run a staging server with the payment simulator and register a few test accounts. Revisit only if a permanent demo server full of sample records is ever wanted.

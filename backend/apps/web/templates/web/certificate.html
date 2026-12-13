@@ -1,0 +1,64 @@
+{% load web %}<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Certificate {{ cert.number }} — {{ site.short_name }}</title>
+    <link rel="icon" href="/assets/logo/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        @page { size: A4 landscape; margin: 0; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #E9EDF5; font-family: Inter, system-ui, sans-serif; color: #0B1D55; }
+        .bar { display: flex; gap: 10px; justify-content: center; padding: 16px; }
+        .bar a, .bar button { font: 600 .9rem Inter, sans-serif; padding: 10px 18px; border-radius: 10px; border: 1px solid #1846D6; color: #1846D6; background: #fff; text-decoration: none; cursor: pointer; }
+        .bar button { background: #1846D6; color: #fff; }
+        .sheet { width: 297mm; height: 210mm; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 40px rgba(11, 29, 85, .18); }
+        .frame { position: absolute; inset: 9mm; border: 2.5mm solid #0B1D55; outline: .6mm solid #F5B400; outline-offset: -4.5mm; padding: 11mm 20mm 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .frame::before { content: ""; position: absolute; inset: 0; background: url("/assets/logo/tsce-emblem.png") center 55% / 95mm no-repeat; opacity: .05; pointer-events: none; }
+        .logo { height: 22mm; }
+        .inst { font: 700 1.05rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 3mm 0 0; }
+        .addr { font-size: .78rem; color: #51608A; margin: 1mm 0 0; }
+        h1 { font: 700 2.6rem "Playfair Display", serif; margin: 5mm 0 0; letter-spacing: .02em; }
+        h1 small { display: block; font: 600 .95rem Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #B98700; margin-top: 1mm; }
+        .lead { margin: 5mm 0 0; font-size: .95rem; color: #51608A; }
+        .name { font: italic 600 2.4rem "Playfair Display", serif; margin: 2mm 0 0; padding: 0 12mm 1.5mm; border-bottom: .4mm solid #F5B400; }
+        .prog { margin: 5mm 0 0; font-size: .95rem; color: #51608A; max-width: 200mm; line-height: 1.55; }
+        .prog b { color: #0B1D55; font-size: 1.15rem; display: block; margin: 1mm 0; }
+        .foot { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10mm; }
+        .sig { text-align: center; font-size: .8rem; color: #51608A; }
+        .sig .line { border-top: .35mm solid #0B1D55; margin: 0 8mm 1.5mm; padding-top: 1.5mm; color: #0B1D55; font-weight: 700; font-size: .9rem; }
+        .meta { text-align: left; font-size: .78rem; color: #51608A; line-height: 1.7; }
+        .meta b { color: #0B1D55; font-family: ui-monospace, Consolas, monospace; }
+        .qr { text-align: center; font-size: .66rem; color: #51608A; }
+        .qr svg { width: 27mm; height: 27mm; display: block; margin: 0 auto 1mm; }
+        .revoked { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+        .revoked span { font: 800 5rem Inter, sans-serif; color: rgba(217, 45, 32, .55); border: 6px solid rgba(217, 45, 32, .55); padding: 4mm 12mm; transform: rotate(-18deg); letter-spacing: .1em; }
+        @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
+        @media screen and (max-width: 1150px) { .sheet { transform: scale(calc(100vw / 1150px)); transform-origin: top left; } }
+    </style>
+</head>
+<body>
+<div class="bar"><a href="{{ back }}">&larr; Back</a>{% if cert.status == "Issued" %}<button type="button" onclick="window.print()">Print / save as PDF</button>{% endif %}</div>
+<div class="sheet" id="certificate">
+    <div class="frame">
+        <img class="logo" src="/assets/logo/tsce-emblem.png" alt="">
+        <p class="inst">{{ site.institution_name }}</p>
+        <p class="addr">{{ site.address }}{% if site.city %}, {{ site.city }}{% endif %}</p>
+        <h1>Certificate<small>of Completion</small></h1>
+        <p class="lead">This is to certify that</p>
+        <p class="name" id="certHolder">{{ student.full_name }}</p>
+        <p class="prog">has successfully completed the programme<b>{{ programme.name }}</b>{{ enrollment.cohort.name }} · {{ enrollment.start_date|longdate }} – {{ enrollment.end_date|longdate }}</p>
+        <div class="foot">
+            <div class="meta">Certificate No. <b id="certNo">{{ cert.number }}</b><br>Student No. <b>{{ student.student_no }}</b><br>Issued {{ cert.issued_at|longdate }}</div>
+            <div class="qr" id="certQr">{{ qr|safe }}Scan to verify</div>
+            <div class="sig"><div class="line">{% if site.director_name %}{{ site.director_name }}{% else %}&nbsp;{% endif %}</div>{{ site.director_title }}</div>
+        </div>
+        <p class="addr" style="margin-top:4mm">Verify at {{ verify_url }}</p>
+    </div>
+    {% if cert.status == "Revoked" %}<div class="revoked"><span>REVOKED</span></div>{% endif %}
+</div>
+</body>
+</html>

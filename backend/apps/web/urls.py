@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from .views import applicant, apply, auth, public, staff, student
+from .views import applicant, apply, auth, public, staff, staff_academics, student
 
 app_name = "web"
 
@@ -49,6 +49,10 @@ urlpatterns = [
     path("staff/search/", staff.search, name="staff-search"),
     path("staff/support/", staff.tickets, name="staff-tickets"),
     path("staff/support/<int:pk>/", staff.ticket_detail, name="staff-ticket"),
+    path("staff/attendance/", staff_academics.attendance, name="staff-attendance"),
+    path("staff/assessments/", staff_academics.assessments, name="staff-assessments"),
+    path("staff/certificates/", staff_academics.certificates, name="staff-certificates"),
+    path("certificate/<path:number>/", staff_academics.certificate_print, name="certificate-print"),
 
     path("student/", student.home, name="student"),
     path("student/<int:pk>/", student.dashboard, name="student-dashboard"),
