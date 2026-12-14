@@ -52,7 +52,7 @@ urlpatterns = [
     path("staff/attendance/", staff_academics.attendance, name="staff-attendance"),
     path("staff/assessments/", staff_academics.assessments, name="staff-assessments"),
     path("staff/certificates/", staff_academics.certificates, name="staff-certificates"),
-    path("certificate/<path:number>/", staff_academics.certificate_print, name="certificate-print"),
+    path("staff/certificates/print/<path:number>/", staff_academics.certificate_print, name="certificate-print"),
 
     path("student/", student.home, name="student"),
     path("student/<int:pk>/", student.dashboard, name="student-dashboard"),
@@ -60,6 +60,7 @@ urlpatterns = [
     path("student/<int:pk>/attendance/", student.attendance, name="student-attendance"),
     path("student/<int:pk>/results/", student.results, name="student-results"),
     path("student/<int:pk>/certificate/", student.certificate, name="student-certificate"),
+    path("student/<int:pk>/certificate/print/", staff_academics.student_certificate_print, name="student-certificate-print"),
     path("student/<int:pk>/payments/", student.payments, name="student-payments"),
     path("student/<int:pk>/announcements/", student.announcements, name="student-announcements"),
     path("student/<int:pk>/support/", student.support, name="student-support"),

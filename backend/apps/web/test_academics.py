@@ -92,22 +92,29 @@ class StaffAcademicsTests(StudentPortalTestCase):
         self.assertEqual(self.enrollment.status, "Completed")
         self.assertTrue(Notification.objects.filter(recipient=self.user, type="certificate").exists())
         self.client.force_login(self.user)
-        self.assertContains(self.client.get(self.base + "certificate/"), f"/certificate/{cert.number}/")
+        self.assertContains(self.client.get(self.base + "certificate/"), self.base + "certificate/print/")
 
     def test_printed_certificate_has_a_qr_code_to_its_verification_page(self):
         self.make_eligible()
         self.client.post("/staff/certificates/", {**self.cls, "action": "issue", "enrollment": self.enrollment.pk})
         cert = Certificate.objects.get()
         url = f"https://tsce.example/pages/verify.html?no={quote(cert.number, safe='')}"
-        page = self.client.get(f"/certificate/{cert.number}/")
+        page = self.client.get(f"/staff/certificates/print/{cert.number}/")
         self.assertContains(page, "<svg")
-        self.assertContains(page, url)
         self.assertContains(page, "Aisha Garba")
-        # the student and the public can follow it; strangers can't open the printable copy
+        self.assertContains(page, "NBTE CERTIFIED")
+        self.assertNotContains(page, "Verify at")  # only the QR code, no printed link
+        self.assertNotContains(page, "Sokoto Road")  # no address
+        self.assertContains(self.client.get("/staff/certificates/"), f"/staff/certificates/print/{cert.number}/")
+        # the student opens their own copy; other people can't, and students can't use the staff address
         self.client.force_login(self.user)
-        self.assertEqual(self.client.get(f"/certificate/{cert.number}/").status_code, 200)
+        self.assertContains(self.client.get(self.base + "certificate/print/"), cert.number)
+        self.assertEqual(self.client.get(f"/staff/certificates/print/{cert.number}/")["Location"], "/my-applications/")
         self.client.force_login(self.account("x@example.com", name="X"))
-        self.assertEqual(self.client.get(f"/certificate/{cert.number}/").status_code, 404)
+        self.assertEqual(self.client.get(self.base + "certificate/print/").status_code, 404)
+        # the QR code's target
+        from apps.academics.services import verify_url
+        self.assertEqual(verify_url(cert.number), url)
         self.client.logout()
         verify = self.client.get(url.replace("https://tsce.example", ""))
         self.assertContains(verify, "Certificate verified")
@@ -127,3 +134,30 @@ class StaffAcademicsTests(StudentPortalTestCase):
         self.client.post("/staff/certificates/", {**self.cls, "action": "issue", "enrollment": self.enrollment.pk})
         again = Certificate.objects.get()
         self.assertEqual((again.status, again.number), ("Issued", cert.number))
+
+
+class ChangeProgrammeTests(StudentPortalTestCase):
+    def run_cmd(self, *args):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        out = StringIO()
+        call_command("change_programme", *args, stdout=out, stderr=StringIO())
+        return out.getvalue()
+
+    def test_moves_application_and_enrolment_without_touching_money(self):
+        from django.core.management.base import CommandError
+
+        app = self.enrollment.application
+        self.assertIn("would move", self.run_cmd("it-essentials", app.number, "--dry-run"))
+        self.enrollment.refresh_from_db()
+        self.assertEqual(self.enrollment.programme.slug, "fullstack")
+        self.run_cmd("it-essentials", app.number)
+        self.enrollment.refresh_from_db()
+        app.refresh_from_db()
+        self.assertEqual((app.programme.slug, self.enrollment.programme.slug), ("it-essentials", "it-essentials"))
+        self.assertEqual((app.amount_paid, app.payment_status), (55000, "Paid"))
+        self.assertTrue(app.events.filter(text__startswith="Moved from").exists())
+        with self.assertRaises(CommandError):  # unknown numbers stop the whole run
+            self.run_cmd("it-essentials", "TSCE/APP/2026/09999")

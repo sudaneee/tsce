@@ -18,8 +18,9 @@ from apps.core.exceptions import ServiceError
 from apps.core.models import SiteSettings
 from apps.programmes.models import Cohort, Programme
 
-from .common import LOGIN_URL, error_text
+from .common import error_text
 from .staff import shell, staff_required
+from .student import portal_required
 
 
 def _class(request):
@@ -170,21 +171,28 @@ def certificates(request):
 
 
 # ---------------------------------------------------------------------------
-# The printable certificate (staff, or the student / their parent)
+# The printable certificate. Two addresses, both under paths nginx already sends
+# to Django: /staff/certificates/print/<number>/ and /student/<pk>/certificate/print/.
 # ---------------------------------------------------------------------------
-def certificate_print(request, number):
-    user = request.user
-    if not user.is_authenticated:
-        return redirect(f"{LOGIN_URL}?{urlencode({'next': request.get_full_path()})}")
-    cert = get_object_or_404(Certificate.objects.select_related(
-        "enrollment__student", "enrollment__programme", "enrollment__cohort", "enrollment__application"), number=number)
-    st = cert.enrollment.student
-    if not user.is_portal_staff and user.pk not in (st.user_id, st.guardian_id):
-        raise Http404
-    if not user.is_portal_staff and not cert.enrollment.fees_cleared:
-        raise Http404  # withheld until the balance is paid, like the portal page
+def _render_certificate(request, cert, back):
     url = academics.verify_url(cert.number)
+    e = cert.enrollment
     return render(request, "web/certificate.html", {
-        "cert": cert, "student": st, "enrollment": cert.enrollment, "programme": cert.enrollment.programme,
-        "site": SiteSettings.load(), "verify_url": url, "qr": academics.qr_svg(url),
-        "back": "/staff/certificates/" if user.is_portal_staff else f"/student/{st.pk}/certificate/"})
+        "cert": cert, "student": e.student, "enrollment": e, "programme": e.programme,
+        "site": SiteSettings.load(), "verify_url": url, "qr": academics.qr_svg(url), "back": back})
+
+
+@staff_required
+def certificate_print(request, number):
+    cert = get_object_or_404(Certificate.objects.select_related(
+        "enrollment__student", "enrollment__programme", "enrollment__cohort"), number=number)
+    return _render_certificate(request, cert, "/staff/certificates/")
+
+
+@portal_required
+def student_certificate_print(request, student, enrollment):
+    """The student's (or parent's) own copy: only once issued and the fees are cleared."""
+    status = academics.certificate_status(enrollment)
+    if status["state"] != "Issued":
+        raise Http404
+    return _render_certificate(request, status["certificate"], f"/student/{student.pk}/certificate/")

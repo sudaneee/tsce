@@ -7,7 +7,7 @@
     <title>Certificate {{ cert.number }} — {{ site.short_name }}</title>
     <link rel="icon" href="/assets/logo/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <style>
         @page { size: A4 landscape; margin: 0; }
         * { box-sizing: border-box; }
@@ -16,24 +16,34 @@
         .bar a, .bar button { font: 600 .9rem Inter, sans-serif; padding: 10px 18px; border-radius: 10px; border: 1px solid #1846D6; color: #1846D6; background: #fff; text-decoration: none; cursor: pointer; }
         .bar button { background: #1846D6; color: #fff; }
         .sheet { width: 297mm; height: 210mm; margin: 0 auto 24px; background: #fff; position: relative; overflow: hidden; box-shadow: 0 10px 40px rgba(11, 29, 85, .18); }
-        .frame { position: absolute; inset: 9mm; border: 2.5mm solid #0B1D55; outline: .6mm solid #F5B400; outline-offset: -4.5mm; padding: 11mm 20mm 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .frame::before { content: ""; position: absolute; inset: 0; background: url("/assets/logo/tsce-emblem.png") center 55% / 95mm no-repeat; opacity: .05; pointer-events: none; }
-        .logo { height: 22mm; }
-        .inst { font: 700 1.05rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 3mm 0 0; }
-        .addr { font-size: .78rem; color: #51608A; margin: 1mm 0 0; }
-        h1 { font: 700 2.6rem "Playfair Display", serif; margin: 5mm 0 0; letter-spacing: .02em; }
-        h1 small { display: block; font: 600 .95rem Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #B98700; margin-top: 1mm; }
-        .lead { margin: 5mm 0 0; font-size: .95rem; color: #51608A; }
+        .frame { position: absolute; inset: 9mm; border: 2.5mm solid #0B1D55; outline: .6mm solid #F5B400; outline-offset: -4.5mm; }
+        .frame::before { content: ""; position: absolute; inset: 0; background: url("/assets/logo/tsce-emblem.png") 62% 52% / 100mm no-repeat; opacity: .045; pointer-events: none; }
+
+        /* Ribbon with the seal, down the left side */
+        .ribbon { position: absolute; left: 22mm; top: -2.5mm; width: 34mm; height: 128mm; background: linear-gradient(90deg, #0B1D55 0 12%, #F5B400 12% 16%, #0B1D55 16% 84%, #F5B400 84% 88%, #0B1D55 88%);
+                  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
+        .seal { position: absolute; left: 13mm; top: 60mm; width: 52mm; height: 52mm; filter: drop-shadow(0 1.2mm 1.5mm rgba(0, 0, 0, .28)); }
+        .seal svg { width: 100%; height: 100%; display: block; }
+        .accredit { position: absolute; left: 12mm; bottom: 12mm; width: 54mm; text-align: center; }
+        .accredit .mark { display: inline-flex; align-items: center; gap: 2.2mm; border: .5mm solid #12803F; color: #12803F; border-radius: 2mm; padding: 1.6mm 3.2mm; font: 800 .95rem Inter, sans-serif; letter-spacing: .06em; white-space: nowrap; }
+        .accredit .mark svg { width: 5.5mm; height: 5.5mm; }
+        .accredit small { display: block; margin-top: 1.6mm; font-size: .62rem; color: #51608A; line-height: 1.35; }
+
+        .body { position: absolute; left: 70mm; right: 12mm; top: 9mm; bottom: 9mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logo { height: 34mm; }
+        .inst { font: 700 1.1rem Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin: 2.5mm 0 0; }
+        h1 { font: 700 2.6rem "Playfair Display", serif; margin: 6mm 0 0; letter-spacing: .02em; line-height: 1.05; }
+        h1 small { display: block; font: 600 .95rem Inter, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #B98700; margin-top: 1.5mm; }
+        .lead { margin: 6mm 0 0; font-size: .95rem; color: #51608A; }
         .name { font: italic 600 2.4rem "Playfair Display", serif; margin: 2mm 0 0; padding: 0 12mm 1.5mm; border-bottom: .4mm solid #F5B400; }
-        .prog { margin: 5mm 0 0; font-size: .95rem; color: #51608A; max-width: 200mm; line-height: 1.55; }
+        .prog { margin: 5mm 0 0; font-size: .95rem; color: #51608A; max-width: 190mm; line-height: 1.55; }
         .prog b { color: #0B1D55; font-size: 1.15rem; display: block; margin: 1mm 0; }
-        .foot { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10mm; }
-        .sig { text-align: center; font-size: .8rem; color: #51608A; }
-        .sig .line { border-top: .35mm solid #0B1D55; margin: 0 8mm 1.5mm; padding-top: 1.5mm; color: #0B1D55; font-weight: 700; font-size: .9rem; }
-        .meta { text-align: left; font-size: .78rem; color: #51608A; line-height: 1.7; }
-        .meta b { color: #0B1D55; font-family: ui-monospace, Consolas, monospace; }
-        .qr { text-align: center; font-size: .66rem; color: #51608A; }
-        .qr svg { width: 27mm; height: 27mm; display: block; margin: 0 auto 1mm; }
+        .foot { margin-top: auto; width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8mm; }
+        .date, .sig { text-align: center; font-size: .78rem; color: #51608A; }
+        .date .line, .sig .line { border-top: .35mm solid #0B1D55; margin: 0 6mm 1.5mm; padding-top: 1.5mm; color: #0B1D55; font-weight: 700; font-size: .9rem; }
+        .qr { text-align: center; font-size: .62rem; color: #51608A; line-height: 1.4; }
+        .qr svg { width: 26mm; height: 26mm; display: block; margin: 0 auto .5mm; }
+        .qr b { font-family: ui-monospace, Consolas, monospace; color: #0B1D55; font-weight: 600; }
         .revoked { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
         .revoked span { font: 800 5rem Inter, sans-serif; color: rgba(217, 45, 32, .55); border: 6px solid rgba(217, 45, 32, .55); padding: 4mm 12mm; transform: rotate(-18deg); letter-spacing: .1em; }
         @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; box-shadow: none; } }
@@ -44,19 +54,36 @@
 <div class="bar"><a href="{{ back }}">&larr; Back</a>{% if cert.status == "Issued" %}<button type="button" onclick="window.print()">Print / save as PDF</button>{% endif %}</div>
 <div class="sheet" id="certificate">
     <div class="frame">
-        <img class="logo" src="/assets/logo/tsce-emblem.png" alt="">
-        <p class="inst">{{ site.institution_name }}</p>
-        <p class="addr">{{ site.address }}{% if site.city %}, {{ site.city }}{% endif %}</p>
-        <h1>Certificate<small>of Completion</small></h1>
-        <p class="lead">This is to certify that</p>
-        <p class="name" id="certHolder">{{ student.full_name }}</p>
-        <p class="prog">has successfully completed the programme<b>{{ programme.name }}</b>{{ enrollment.cohort.name }} · {{ enrollment.start_date|longdate }} – {{ enrollment.end_date|longdate }}</p>
-        <div class="foot">
-            <div class="meta">Certificate No. <b id="certNo">{{ cert.number }}</b><br>Student No. <b>{{ student.student_no }}</b><br>Issued {{ cert.issued_at|longdate }}</div>
-            <div class="qr" id="certQr">{{ qr|safe }}Scan to verify</div>
-            <div class="sig"><div class="line">{% if site.director_name %}{{ site.director_name }}{% else %}&nbsp;{% endif %}</div>{{ site.director_title }}</div>
+        <div class="ribbon"></div>
+        <div class="seal" id="certSeal"><svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+                <radialGradient id="gold" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".45" stop-color="#F5C842"/><stop offset=".8" stop-color="#C9930A"/><stop offset="1" stop-color="#9A6B00"/></radialGradient>
+                <path id="ring" d="M50,50 m-33,0 a33,33 0 1,1 66,0 a33,33 0 1,1 -66,0"/>
+            </defs>
+            <polygon fill="url(#gold)" points="50.00,0.00 53.61,4.14 57.82,0.62 60.74,5.27 65.45,2.45 67.60,7.50 72.70,5.45 74.03,10.78 79.39,9.55 79.87,15.02 85.36,14.64 84.98,20.13 90.45,20.61 89.22,25.97 94.55,27.30 92.50,32.40 97.55,34.55 94.73,39.26 99.38,42.18 95.86,46.39 100.00,50.00 95.86,53.61 99.38,57.82 94.73,60.74 97.55,65.45 92.50,67.60 94.55,72.70 89.22,74.03 90.45,79.39 84.98,79.87 85.36,85.36 79.87,84.98 79.39,90.45 74.03,89.22 72.70,94.55 67.60,92.50 65.45,97.55 60.74,94.73 57.82,99.38 53.61,95.86 50.00,100.00 46.39,95.86 42.18,99.38 39.26,94.73 34.55,97.55 32.40,92.50 27.30,94.55 25.97,89.22 20.61,90.45 20.13,84.98 14.64,85.36 15.02,79.87 9.55,79.39 10.78,74.03 5.45,72.70 7.50,67.60 2.45,65.45 5.27,60.74 0.62,57.82 4.14,53.61 0.00,50.00 4.14,46.39 0.62,42.18 5.27,39.26 2.45,34.55 7.50,32.40 5.45,27.30 10.78,25.97 9.55,20.61 15.02,20.13 14.64,14.64 20.13,15.02 20.61,9.55 25.97,10.78 27.30,5.45 32.40,7.50 34.55,2.45 39.26,5.27 42.18,0.62 46.39,4.14"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#9A6B00" stroke-width=".8"/>
+            <circle cx="50" cy="50" r="27" fill="#fff" stroke="#9A6B00" stroke-width=".8"/>
+            <text font-family="Inter, sans-serif" font-size="5.6" font-weight="800" fill="#5C3F00"><textPath href="#ring" textLength="205" lengthAdjust="spacing">{{ site.short_name|upper }} · CERTIFIED · {{ cert.issued_at|date:"Y" }} · {{ site.short_name|upper }} · CERTIFIED · {{ cert.issued_at|date:"Y" }} ·</textPath></text>
+            <image href="/assets/logo/tsce-emblem.png" x="29" y="29" width="42" height="42"/>
+        </svg></div>
+        <div class="accredit" id="certAccredit">
+            <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 8.5-7 11-3.5-2.5-7-6-7-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>NBTE CERTIFIED</span>
+            <small>Certification body:<br>National Board for Technical Education</small>
         </div>
-        <p class="addr" style="margin-top:4mm">Verify at {{ verify_url }}</p>
+
+        <div class="body">
+            <img class="logo" id="certLogo" src="/assets/logo/tsce-emblem.png" alt="">
+            <p class="inst">{{ site.institution_name }}</p>
+            <h1>Certificate<small>of Completion</small></h1>
+            <p class="lead">This is to certify that</p>
+            <p class="name" id="certHolder">{{ student.full_name }}</p>
+            <p class="prog">has successfully completed the programme<b>{{ programme.name }}</b>{{ enrollment.cohort.name }} · {{ enrollment.start_date|longdate }} – {{ enrollment.end_date|longdate }}</p>
+            <div class="foot">
+                <div class="date"><div class="line">{{ cert.issued_at|longdate }}</div>Date of award</div>
+                <div class="qr" id="certQr">{{ qr|safe }}Scan to verify<br><b id="certNo">{{ cert.number }}</b></div>
+                <div class="sig"><div class="line">{% if site.director_name %}{{ site.director_name }}{% else %}&nbsp;{% endif %}</div>{{ site.director_title }}</div>
+            </div>
+        </div>
     </div>
     {% if cert.status == "Revoked" %}<div class="revoked"><span>REVOKED</span></div>{% endif %}
 </div>

@@ -6,7 +6,7 @@
     <div class="flex between flex-wrap"><h3 class="mb-0">Certificate issued</h3><span class="badge badge-success">Valid</span></div>
     <div class="kv mt-2"><div><small>Certificate No.</small><strong class="mono">{{ cert.certificate.number }}</strong></div><div><small>Issued</small><strong>{{ cert.certificate.issued_at|shortdate }}</strong></div><div><small>Holder</small><strong>{{ student.full_name }}</strong></div><div><small>Programme</small><strong>{{ programme.name }}</strong></div></div>
     <p class="small muted mt-2 mb-0">Anyone can check it at <a href="/pages/verify.html?no={{ cert.certificate.number|urlencode }}">{{ site.website|default:"tsce.com.ng" }}/pages/verify.html</a>. Collect the printed certificate from the TSCE admin office.</p>
-    <a class="btn btn-primary btn-sm mt-2" id="certView" href="{% url 'web:certificate-print' cert.certificate.number %}" target="_blank" rel="noopener"><i class="fa-solid fa-qrcode"></i>View certificate with QR code</a>
+    <a class="btn btn-primary btn-sm mt-2" id="certView" href="{% url 'web:student-certificate-print' student.pk %}" target="_blank" rel="noopener"><i class="fa-solid fa-qrcode"></i>View certificate with QR code</a>
 </div></div></div>
 {% elif cert.state == "Revoked" %}
 <div class="alert danger"><i class="fa-solid fa-ban"></i><p>Your certificate has been revoked. Please contact the TSCE admin office.</p></div>
